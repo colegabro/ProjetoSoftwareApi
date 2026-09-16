@@ -1,0 +1,14 @@
+@TaskFlowApi_HostAddress = http://localhost:5100
+
+GET {{TaskFlowApi_HostAddress}}/
+Accept: application/json
+
+###
+
+GET {{TaskFlowApi_HostAddress}}/usuarios
+Accept: application/json
+
+###
+
+GET {{TaskFlowApi_HostAddress}}/projetos
+Accept: application/json

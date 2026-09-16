@@ -1,0 +1,12 @@
+using TaskFlowApi.Dtos;
+using TaskFlowApi.Entities;
+
+namespace TaskFlowApi.Services.Interfaces
+{
+    public interface IProjetoUsuarioService
+    {
+        Task<IEnumerable<ProjetoUsuario>> GetMembrosAsync(int idProjeto);
+        Task<ProjetoUsuario?> AddMembroAsync(int idProjeto, ProjetoUsuarioDto dto);
+        Task<bool> RemoveMembroAsync(int idProjeto, int idUsuario);
+    }
+}
