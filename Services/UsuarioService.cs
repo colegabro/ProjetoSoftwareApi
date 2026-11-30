@@ -32,8 +32,8 @@ namespace TaskFlowApi.Services
 
         public async Task<Usuario> CadastrarAsync(UsuarioCadastroDto dto)
         {
-            // TODO: substituir por hash real (bcrypt) conforme RNF2 do Requisito 01.
-            var senhaHash = HashSenhaTemporario(dto.Senha);
+            // A senha nunca é armazenada em texto plano (RNF2 do Requisito 01).
+            var senhaHash = BCrypt.Net.BCrypt.HashPassword(dto.Senha);
 
             var usuario = new Usuario
             {
@@ -58,19 +58,9 @@ namespace TaskFlowApi.Services
                 return null;
             }
 
-            var senhaHash = HashSenhaTemporario(dto.Senha);
+            var senhaValida = BCrypt.Net.BCrypt.Verify(dto.Senha, usuario.SenhaHash);
 
-            return usuario.SenhaHash == senhaHash ? usuario : null;
-        }
-
-        // Placeholder simples apenas para a estrutura inicial do projeto.
-        // Deverá ser substituído por BCrypt.Net na implementação definitiva do Requisito 01.
-        private static string HashSenhaTemporario(string senha)
-        {
-            using var sha256 = System.Security.Cryptography.SHA256.Create();
-            var bytes = System.Text.Encoding.UTF8.GetBytes(senha);
-            var hash = sha256.ComputeHash(bytes);
-            return Convert.ToBase64String(hash);
+            return senhaValida ? usuario : null;
         }
     }
 }
