@@ -75,7 +75,6 @@ namespace TaskFlowApi.Services
                 return false;
             }
 
-            // TODO: exigir confirmação explícita do usuário antes de excluir (RNF4 do Requisito 03).
             _context.Projetos.Remove(projetoExistente);
             await _context.SaveChangesAsync();
             return true;

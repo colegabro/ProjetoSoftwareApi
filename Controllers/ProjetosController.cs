@@ -59,10 +59,19 @@ namespace TaskFlowApi.Controllers
             return NoContent();
         }
 
-        // DELETE: /projetos/{id}
+        // DELETE: /projetos/{id}?confirmar=true
+        // Exige confirmação explícita para evitar exclusão acidental (RNF4 do Requisito 03).
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, [FromQuery] bool confirmar = false)
         {
+            if (!confirmar)
+            {
+                return BadRequest(new
+                {
+                    Mensagem = "Exclusão não confirmada. Reenvie a requisição com ?confirmar=true para excluir o projeto."
+                });
+            }
+
             var removido = await _projetoService.DeleteAsync(id);
 
             if (!removido)
