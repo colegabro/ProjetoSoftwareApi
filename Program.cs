@@ -22,6 +22,7 @@ builder.Services.AddScoped<IProjetoService, ProjetoService>();
 builder.Services.AddScoped<ITarefaService, TarefaService>();
 builder.Services.AddScoped<IComentarioService, ComentarioService>();
 builder.Services.AddScoped<IProjetoUsuarioService, ProjetoUsuarioService>();
+builder.Services.AddScoped<INotificacaoService, NotificacaoService>();
 
 // ---------------------------------------------------------------------------
 // Controllers
