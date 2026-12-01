@@ -22,9 +22,26 @@ namespace TaskFlowApi.Services
                 .ToListAsync();
         }
 
+        // Um usuário é considerado Admin do projeto se for o criador dele
+        // ou se tiver o papel "Admin" na tabela de membros (RNF3 do Requisito 04).
+        public async Task<bool> EhAdminAsync(int idProjeto, int idUsuario)
+        {
+            var ehCriador = await _context.Projetos
+                .AnyAsync(p => p.Id == idProjeto && p.IdUsuarioCriador == idUsuario);
+
+            if (ehCriador)
+            {
+                return true;
+            }
+
+            return await _context.ProjetosUsuarios.AnyAsync(pu =>
+                pu.IdProjeto == idProjeto &&
+                pu.IdUsuario == idUsuario &&
+                pu.PapelNoProjeto == "Admin");
+        }
+
         public async Task<ProjetoUsuario?> AddMembroAsync(int idProjeto, ProjetoUsuarioDto dto)
         {
-            // TODO: validar se quem está chamando é "Admin" do projeto (RNF3 do Requisito 04).
             var projeto = await _context.Projetos.FirstOrDefaultAsync(p => p.Id == idProjeto);
 
             if (projeto is null)

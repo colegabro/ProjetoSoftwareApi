@@ -23,10 +23,17 @@ namespace TaskFlowApi.Controllers
             return Ok(membros);
         }
 
-        // POST: /projetos/{idProjeto}/membros
+        // POST: /projetos/{idProjeto}/membros?idUsuarioSolicitante={id}
+        // Apenas Admin do projeto pode adicionar membros (RNF3 do Requisito 04).
         [HttpPost]
-        public async Task<IActionResult> Post(int idProjeto, [FromBody] ProjetoUsuarioDto dto)
+        public async Task<IActionResult> Post(int idProjeto, [FromQuery] int idUsuarioSolicitante, [FromBody] ProjetoUsuarioDto dto)
         {
+            if (!await _projetoUsuarioService.EhAdminAsync(idProjeto, idUsuarioSolicitante))
+            {
+                return StatusCode(StatusCodes.Status403Forbidden,
+                    new { Mensagem = "Apenas usuários com papel de Admin no projeto podem adicionar membros" });
+            }
+
             var membro = await _projetoUsuarioService.AddMembroAsync(idProjeto, dto);
 
             if (membro is null)
@@ -37,10 +44,17 @@ namespace TaskFlowApi.Controllers
             return Ok(membro);
         }
 
-        // DELETE: /projetos/{idProjeto}/membros/{idUsuario}
+        // DELETE: /projetos/{idProjeto}/membros/{idUsuario}?idUsuarioSolicitante={id}
+        // Apenas Admin do projeto pode remover membros (RNF3 do Requisito 04).
         [HttpDelete("{idUsuario}")]
-        public async Task<IActionResult> Delete(int idProjeto, int idUsuario)
+        public async Task<IActionResult> Delete(int idProjeto, int idUsuario, [FromQuery] int idUsuarioSolicitante)
         {
+            if (!await _projetoUsuarioService.EhAdminAsync(idProjeto, idUsuarioSolicitante))
+            {
+                return StatusCode(StatusCodes.Status403Forbidden,
+                    new { Mensagem = "Apenas usuários com papel de Admin no projeto podem remover membros" });
+            }
+
             var removido = await _projetoUsuarioService.RemoveMembroAsync(idProjeto, idUsuario);
 
             if (!removido)
