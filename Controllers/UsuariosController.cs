@@ -20,7 +20,7 @@ namespace TaskFlowApi.Controllers
         public async Task<IActionResult> Get()
         {
             var usuarios = await _usuarioService.GetAllAsync();
-            return Ok(usuarios);
+            return Ok(usuarios.Select(UsuarioResponseDto.De));
         }
 
         // GET: /usuarios/{id}
@@ -34,7 +34,7 @@ namespace TaskFlowApi.Controllers
                 return NotFound(new { Mensagem = $"Usuário {id} não encontrado" });
             }
 
-            return Ok(usuario);
+            return Ok(UsuarioResponseDto.De(usuario));
         }
 
         // POST: /usuarios/cadastro
@@ -52,7 +52,7 @@ namespace TaskFlowApi.Controllers
             }
 
             var usuario = await _usuarioService.CadastrarAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id = usuario.Id }, usuario);
+            return CreatedAtAction(nameof(GetById), new { id = usuario.Id }, UsuarioResponseDto.De(usuario));
         }
 
         // POST: /usuarios/login
@@ -66,7 +66,7 @@ namespace TaskFlowApi.Controllers
                 return Unauthorized(new { Mensagem = "Email ou senha inválidos" });
             }
 
-            return Ok(usuario);
+            return Ok(UsuarioResponseDto.De(usuario));
         }
     }
 }

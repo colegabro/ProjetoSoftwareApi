@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TaskFlowApi.Entities;
 
 namespace TaskFlowApi.Dtos
 {
@@ -27,5 +28,25 @@ namespace TaskFlowApi.Dtos
 
         [Required]
         public required string Senha { get; set; }
+    }
+
+    // Resposta pública de usuário: nunca expõe a senha (nem o hash).
+    public class UsuarioResponseDto
+    {
+        public int Id { get; set; }
+        public string NomeCompleto { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public DateTime DataCadastro { get; set; }
+
+        public static UsuarioResponseDto De(Usuario usuario)
+        {
+            return new UsuarioResponseDto
+            {
+                Id = usuario.Id,
+                NomeCompleto = usuario.NomeCompleto,
+                Email = usuario.Email,
+                DataCadastro = usuario.DataCadastro
+            };
+        }
     }
 }
