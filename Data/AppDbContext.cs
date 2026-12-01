@@ -14,6 +14,7 @@ namespace TaskFlowApi.Data
         public DbSet<Tarefa> Tarefas { get; set; }
         public DbSet<Comentario> Comentarios { get; set; }
         public DbSet<ProjetoUsuario> ProjetosUsuarios { get; set; }
+        public DbSet<Notificacao> Notificacoes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -80,6 +81,20 @@ namespace TaskFlowApi.Data
                     .WithMany()
                     .HasForeignKey(pu => pu.IdUsuario)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Notificacoes: geradas por menções (@) em comentários (Requisito 05)
+            modelBuilder.Entity<Notificacao>(e =>
+            {
+                e.Property(n => n.Mensagem).HasMaxLength(255);
+                e.HasOne<Usuario>()
+                    .WithMany()
+                    .HasForeignKey(n => n.IdUsuarioDestino)
+                    .OnDelete(DeleteBehavior.Cascade);
+                e.HasOne<Comentario>()
+                    .WithMany()
+                    .HasForeignKey(n => n.IdComentario)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }
