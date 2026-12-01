@@ -57,6 +57,46 @@ namespace TaskFlowApi.Migrations
                     b.ToTable("comentarios");
                 });
 
+            modelBuilder.Entity("TaskFlowApi.Entities.Notificacao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id_notificacao");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataHora")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("data_hora");
+
+                    b.Property<int>("IdComentario")
+                        .HasColumnType("int")
+                        .HasColumnName("id_comentario");
+
+                    b.Property<int>("IdUsuarioDestino")
+                        .HasColumnType("int")
+                        .HasColumnName("id_usuario_destino");
+
+                    b.Property<bool>("Lida")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("lida");
+
+                    b.Property<string>("Mensagem")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("mensagem");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdComentario");
+
+                    b.HasIndex("IdUsuarioDestino");
+
+                    b.ToTable("notificacoes");
+                });
+
             modelBuilder.Entity("TaskFlowApi.Entities.Projeto", b =>
                 {
                     b.Property<int>("Id")
@@ -227,6 +267,21 @@ namespace TaskFlowApi.Migrations
                         .WithMany()
                         .HasForeignKey("IdUsuarioAutor")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TaskFlowApi.Entities.Notificacao", b =>
+                {
+                    b.HasOne("TaskFlowApi.Entities.Comentario", null)
+                        .WithMany()
+                        .HasForeignKey("IdComentario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TaskFlowApi.Entities.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuarioDestino")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
