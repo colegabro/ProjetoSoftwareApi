@@ -16,9 +16,22 @@ namespace TaskFlowApi.Controllers
         }
 
         // GET: /usuarios
+        // GET: /usuarios?email=maria@email.com  (busca por email, usada para adicionar membros - RNF2 do Requisito 04)
         [HttpGet]
-        public async Task<IActionResult> Get()
+        public async Task<IActionResult> Get([FromQuery] string? email = null)
         {
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                var encontrado = await _usuarioService.GetByEmailAsync(email.Trim());
+
+                if (encontrado is null)
+                {
+                    return NotFound(new { Mensagem = $"Nenhum usuário encontrado com o email {email.Trim()}" });
+                }
+
+                return Ok(UsuarioResponseDto.De(encontrado));
+            }
+
             var usuarios = await _usuarioService.GetAllAsync();
             return Ok(usuarios.Select(UsuarioResponseDto.De));
         }
